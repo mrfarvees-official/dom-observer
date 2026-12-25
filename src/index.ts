@@ -1,0 +1,14 @@
+﻿export { DOMDiscovery } from "./core/discovery";
+export { DOMObserver } from "./core/observer";
+export { ElementRegistry } from "./core/registry";
+export { SemanticExtractor, type PrivacyOptions } from "./extractor/semantic";
+export type { Root } from "./core/scanner";
+export type * from "./types/element";
+export type { DOMSnapshot } from "./types/snapshot";
+export type * from "./contracts/event";
+export { EventBus } from "./events/event-bus";
+export { EventTracker } from "./tracker";
+export { Highlighter, type HighlightOptions } from "./highlighter";
+export { diff } from "./state-feedback/differ";
+export { ToolRegistry, type Tool, type ToolContext } from "./tool-execution/registry";
+export * from "./tool-execution/executor";

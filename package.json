@@ -1,0 +1,50 @@
+{
+  "name": "dom-observer",
+  "version": "1.0.0",
+  "description": "Framework-independent DOM discovery, observation and policy-controlled browser actions",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "prepack": "npm run build",
+    "test": "vitest run tests/unit.test.ts",
+    "typecheck": "tsc --noEmit && tsc -p tests",
+    "test:browser": "npm run build && playwright test tests/browser.spec.mjs",
+    "test:consumer": "npm pack && node tests/consumer.mjs"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "dom-accessibility-api": "^0.7.1",
+    "zod": "^4.6.7"
+  }
+}
