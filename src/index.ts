@@ -12,3 +12,5 @@ export { Highlighter, type HighlightOptions } from "./highlighter";
 export { diff } from "./state-feedback/differ";
 export { ToolRegistry, type Tool, type ToolContext } from "./tool-execution/registry";
 export * from "./tool-execution/executor";
+export { dom, createObserver, type ObserverOptions, type Target } from "./simple";
+export type { TourStep, TourOptions } from "./tour";

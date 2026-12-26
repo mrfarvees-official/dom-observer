@@ -325,3 +325,78 @@ test("reports a reproducible large-root sample", async ({ page }) => {
     expect(metrics.count).toBe(3000);
     expect(metrics.updated).toBe(1);
 });
+
+test("short helpers share styles and release their listeners", async ({ page }) => {
+    expect(
+        await page.evaluate(async () => {
+            document.body.innerHTML = '<section><button type="button">Demo</button></section>';
+            const root = document.querySelector("section");
+            const dom = lib.createObserver({ debounceMs: 0, theme: { highlight: { color: "red" } } });
+            const counts = [],
+                kinds = [];
+            const controls = (snapshot) => snapshot.elements.filter(item => item.interactive).length;
+            const stop = dom.observe(root, (s) => counts.push(controls(s)));
+            const off = dom.track(root, (e) => kinds.push(e.payload.kind));
+            const clear = dom.highlight("button", "Save");
+            const color = document.querySelector("[data-dom-observer-ignore]").style.borderColor;
+            clear();
+            root.firstElementChild.click();
+            root.append(document.createElement("input"));
+            await new Promise((r) => setTimeout(r, 80));
+            stop();
+            off();
+            root.firstElementChild.click();
+            root.append(document.createElement("input"));
+            await new Promise((r) => setTimeout(r, 80));
+            return [counts, kinds, color, controls(dom.scan(root))];
+        }),
+    ).toEqual([[1, 2], ["click"], "red", 3]);
+});
+
+test("tour isolates fields, steps back and restores focus on Escape", async ({ page }) => {
+    await page.evaluate(() => {
+        document.body.innerHTML =
+            '<button id="open">Open</button><form><input id="a"><input id="b"></form>';
+        document.querySelector("button").focus();
+        lib.dom.tour(
+            [
+                ["#a", "First"],
+                ["#b", "Second"],
+            ],
+            { interaction: "target" },
+        );
+    });
+    await expect(page.locator("#open")).toHaveAttribute("inert", "");
+    await page.locator("#a").fill("Demo");
+    await page.getByText("Next", { exact: true }).click();
+    await expect(page.locator("#a")).toHaveAttribute("inert", "");
+    await page.locator("#b").fill("City");
+    await page.getByText("Back", { exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveAccessibleName("First");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#open")).toBeFocused();
+    await expect(page.locator("[inert]")).toHaveCount(0);
+    await page.evaluate(() => lib.dom.tour([["#a", "First"]]) && undefined);
+    await expect(page.locator("form")).toHaveAttribute("inert", "");
+    await page.getByText("Finish", { exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("short actions enforce the supplied policy", async ({ page }) => {
+    expect(
+        await page.evaluate(async () => {
+            document.body.innerHTML = "<input>";
+            const tools = lib.dom.tools(document, {
+                allow: ["dom.fill"],
+                approve: ({ element }) => element === document.querySelector("input"),
+                revalidate: () => true,
+            });
+            const denied = await tools.run("focus", "input");
+            const filled = await tools.run("fill", "input", "Alex", {
+                expected: { test: () => document.querySelector("input").value === "Alex" },
+            });
+            tools.clear();
+            return [denied.status, filled.status];
+        }),
+    ).toEqual(["denied", "verified"]);
+});

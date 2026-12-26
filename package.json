@@ -1,6 +1,6 @@
 {
-  "name": "dom-observer",
-  "version": "1.0.0",
+  "name": "@mrfarvees-official/dom-observer",
+  "version": "1.1.1",
   "description": "Framework-independent DOM discovery, observation and policy-controlled browser actions",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -19,9 +19,15 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "skills",
+    "scripts/install-skills.cjs"
   ],
+  "bin": {
+    "dom-observer-skills": "scripts/install-skills.cjs"
+  },
   "scripts": {
+    "postinstall": "node scripts/install-skills.cjs --auto",
     "build": "tsup",
     "prepack": "npm run build",
     "test": "vitest run tests/unit.test.ts",
@@ -46,5 +52,12 @@
   "dependencies": {
     "dom-accessibility-api": "^0.7.1",
     "zod": "^4.6.7"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mrfarvees-official/dom-observer.git"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -6,5 +6,5 @@ export default defineConfig({
     dts: true,
     clean: true,
     platform: "browser",
-    target: "es2025"
+    target: "es2022"
 });

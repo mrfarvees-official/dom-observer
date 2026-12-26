@@ -2,20 +2,99 @@
 
 Use this package inside a modern browser application to discover controls, observe changes and dispatch explicitly authorized operations. Importing the package is safe during server rendering. Create DOM objects after mounting. Use HTTPS or localhost with Web Crypto, WeakRef and modern DOM APIs.
 
+## Quick start for 1.1
+
+Install with `npm install @mrfarvees-official/dom-observer`. Import once and pick one example. Run these calls after the page mounts.
+
+```ts
+import { dom } from "@mrfarvees-official/dom-observer";
+
+const snapshot = dom.scan();
+const stop = dom.observe(document, snapshot => console.log(snapshot.elements.length));
+const unsubscribe = dom.track(document, event => console.log(event.type));
+const clear = dom.highlight("#save", "Save your changes");
+```
+
+Observation delivers a snapshot immediately and batches later changes. Tracking delivers interaction and navigation metadata. Call `stop()`, `unsubscribe()` and `clear()` when finished. Each scan has its own IDs. Use the same tool session for scanning and executing by ID.
+
+In a Next.js Client Component, return cleanup directly from an effect. This tour starts at the first step on every mount.
+
+```tsx
+useEffect(() => dom.tour([["#name", "Your name"], ["#save", "Save your profile"]]), []);
+```
+
+### Shared settings
+
+Export one configured instance from your application and import it on every page. Separate instances have independent settings. Per-call overrides win.
+
+```ts
+import { createObserver } from "@mrfarvees-official/dom-observer";
+
+export const ui = createObserver({
+    debounceMs: 75,
+    privacy: { exclude: el => el.hasAttribute("data-private") },
+    theme: {
+        highlight: { color: "var(--accent)", padding: 6 },
+        backdrop: { blur: 6, color: "rgb(0 0 0 / 40%)" },
+        tooltip: { className: "tour-card", background: "white", color: "#17243a" },
+    },
+});
+```
+
+```ts
+const hide = ui.highlight("#name", "Start here", { color: "orange" });
+hide();
+const end = ui.tour([["#city", "Choose your city"]], { interaction: "target" });
+```
+
+Tours default to explanation mode. Use target mode to enable the highlighted field or subtree. Back, Next, Finish, Close and Escape control the tour. Starting another tour closes the previous one. Call `end()` on teardown. Use stable, visible targets in the document body. A missing step ends the tour. Target selectors are trusted host choices. Privacy filters apply to discovery and event tracking. Highlighting and tours target elements directly. Define theme variables on the document for body-mounted overlays. Prefer separate field wrappers and avoid focusable ancestors, dynamic portals and top-layer dialogs. The backdrop and inert siblings guide users and cannot enforce authorization.
+
+### Run a tool
+
+Use an explicit host policy for actions. For example, allow focus only on one specific input.
+
+```ts
+const field = document.querySelector("#name");
+const tools = dom.tools(document, {
+    allow: ["dom.focus"],
+    approve: ({ element }) => element === field,
+    revalidate: ({ element }) => element === field,
+});
+await tools.run("focus", field, undefined, { expected: { test: () => document.activeElement === field } });
+tools.clear();
+```
+
+Use `tools.run("fill", "#name", "Alex")` with a policy permitting that field and value. Use `tools.list()` for metadata and `tools.execute(name, args)` for validated calls referencing IDs from `tools.scan()`. Keep selectors and approval logic in trusted application code.
+
+## Coding agent skills
+
+Installing dom-observer directly in an npm project adds project-local Markdown guidance when npm allows its postinstall script. Run installation from the application directory containing package.json. The installer preserves existing files, skips symlinked destination directories and never modifies home-directory agent configuration.
+
+| Client | Project-relative file | Focus |
+| --- | --- | --- |
+| Claude Code | `.claude/skills/dom-observer/SKILL.md` | Client components, styling, tours and cleanup |
+| Codex | `.agents/skills/dom-observer/SKILL.md` | Tool sessions, authorization and verification |
+| Gemini CLI | `.gemini/skills/dom-observer/SKILL.md` | Live snapshots, event privacy and rendering |
+| Other agents | `skills/dom-observer/SKILL.md` | Portable instructions for manual import |
+
+If npm blocks dependency scripts, run `npx --no-install dom-observer-skills` from the installed app's root. To install only selected files, set `DOM_OBSERVER_SKIP_SKILLS=1` during installation, unset it, then run e.g. `npx --no-install dom-observer-skills claude gemini`. The other choices are `codex` and `portable`. Use the explicit command in a workspace where the dependency is declared in a different directory from the npm invocation.
+
+Review the files before trusting the workspace. Gemini CLI also reads .agents/skills and can prioritize that copy when both names match. Install just the Gemini copy for a Gemini-only app. Reload the agent and ask it to use the dom-observer skill. These files guide coding agents. They provide no browser connection, API credentials or execution privileges. When updating or uninstalling, review the project copies manually because the installer preserves edits.
+
 ## Local installation
 
 Run `npm ci`, `npm run typecheck`, `npm test`, then `npm pack` in the library. In a consumer project run:
 
 ```powershell
-npm install "../dom-observer/dom-observer-1.0.0.tgz"
+npm install "../dom-observer/mrfarvees-official-dom-observer-1.1.1.tgz"
 ```
 
-For live development run `npm link` in the library and `npm link dom-observer` in the consumer. Run `npm run build` after editing the library. The package exposes ESM, CommonJS and matching declarations through its root export. Bundle bare dependency imports for browsers.
+For live development run `npm link` in the library and `npm link @mrfarvees-official/dom-observer` in the consumer. Run `npm run build` after editing the library. The package exposes ESM, CommonJS and matching declarations through its root export. Bundle bare dependency imports for browsers.
 
 ## A scoped checkbox action
 
 ```ts
-import { DOMDiscovery, ToolRegistry, ToolExecutor, domCondition } from "dom-observer";
+import { DOMDiscovery, ToolRegistry, ToolExecutor, domCondition } from "@mrfarvees-official/dom-observer";
 
 const panel = document.querySelector("#preferences");
 const toggle = panel?.querySelector<HTMLInputElement>("input[type=checkbox]");
